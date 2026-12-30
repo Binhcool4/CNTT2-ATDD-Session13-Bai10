@@ -1,0 +1,34 @@
+﻿9059b65 fix: address confirmed review findings for capacity filter
+ src/RoomsView.jsx       | 37 ++++++++++++++++++++++++---------
+ tests/rooms.api.test.js | 54 +++++++++++++++++++++++++++++++++++++++++++++++++
+ 2 files changed, 82 insertions(+), 9 deletions(-)
+18c6ed3 feat: filter rooms by minimum capacity
+ server/index.js   | 15 ++++++++++++++-
+ src/RoomsView.jsx | 41 +++++++++++++++++++++++++++++++++++++++--
+ src/styles.css    | 35 +++++++++++++++++++++++++++++++++++
+ 3 files changed, 88 insertions(+), 3 deletions(-)
+79dc5de chore: starting point
+ .gitignore                |    3 +
+ AGENTS.md                 |   14 +
+ ai-log.md                 |   15 +
+ docs/feature-request.md   |    3 +
+ index.html                |   12 +
+ package-lock.json         | 1792 +++++++++++++++++++++++++++++++++++++++++++++
+ package.json              |   23 +
+ review-report.md          |   10 +
+ server/db.js              |   31 +
+ server/index.js           |  301 ++++++++
+ src/App.jsx               |   51 ++
+ src/BookingForm.jsx       |  243 ++++++
+ src/DateField.jsx         |   31 +
+ src/MyBookingsView.jsx    |  160 ++++
+ src/RoomsView.jsx         |   88 +++
+ src/date.js               |   50 ++
+ src/main.jsx              |    5 +
+ src/styles.css            |  428 +++++++++++
+ tests/booking.api.test.js |  625 ++++++++++++++++
+ tests/date.test.js        |   60 ++
+ tests/safety.api.test.js  |   59 ++
+ tests/server-helper.js    |   56 ++
+ vite.config.js            |    4 +
+ 23 files changed, 4064 insertions(+)
