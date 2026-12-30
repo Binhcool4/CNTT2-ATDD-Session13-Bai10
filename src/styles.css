@@ -91,6 +91,41 @@ body {
 
 .filter-bar {
   margin-bottom: 20px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.capacity-filter {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  background-color: var(--surface);
+  border: 1px solid #d1d5db;
+  border-radius: 8px;
+  padding: 5px 12px;
+  font-size: 0.9rem;
+  color: var(--text);
+}
+
+.capacity-input {
+  width: 96px;
+  border: 1px solid #d1d5db;
+  border-radius: 6px;
+  padding: 3px 8px;
+  font-size: 0.9rem;
+  color: var(--text);
+  background-color: var(--surface);
+}
+
+.capacity-input:focus {
+  outline: 2px solid var(--primary);
+  outline-offset: 1px;
+}
+
+.capacity-input.invalid {
+  border-color: var(--primary);
 }
 
 .date-field {
