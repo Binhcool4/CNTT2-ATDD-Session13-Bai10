@@ -13,10 +13,13 @@ export default function RoomsView({onBookRoom}) {
   const hasCapacityFilter = trimmedCapacity !== '';
   const parsedCapacity = Number(trimmedCapacity);
   const isCapacityValid = !hasCapacityFilter || (/^\d+$/.test(trimmedCapacity) && Number.isSafeInteger(parsedCapacity) && parsedCapacity > 0);
+  const normalizedCapacity = hasCapacityFilter && isCapacityValid ? String(parsedCapacity) : '';
 
   useEffect(() => {
     if (!isCapacityValid) {
       setValidationError('Số người dự họp phải là số nguyên dương (ví dụ: 8).');
+      setLoading(false);
+      setError('');
       return;
     }
     setValidationError('');
@@ -26,13 +29,22 @@ export default function RoomsView({onBookRoom}) {
     setError('');
 
     const params = new URLSearchParams({date});
-    if (hasCapacityFilter) {
-      params.set('minCapacity', trimmedCapacity);
+    if (normalizedCapacity) {
+      params.set('minCapacity', normalizedCapacity);
     }
 
     fetch(`/api/rooms?${params.toString()}`)
-      .then((response) => {
-        if (!response.ok) throw new Error('Không tải được danh sách phòng');
+      .then(async (response) => {
+        if (!response.ok) {
+          let message = 'Không tải được danh sách phòng';
+          try {
+            const payload = await response.json();
+            if (payload?.error) message = payload.error;
+          } catch {
+            // Keep default Vietnamese message when body is not JSON
+          }
+          throw new Error(message);
+        }
         return response.json();
       })
       .then((data) => {
@@ -48,7 +60,7 @@ export default function RoomsView({onBookRoom}) {
     return () => {
       cancelled = true;
     };
-  }, [date, trimmedCapacity, hasCapacityFilter, isCapacityValid]);
+  }, [date, normalizedCapacity, isCapacityValid]);
 
   return (
     <section className="page-section">
@@ -70,21 +82,28 @@ export default function RoomsView({onBookRoom}) {
             value={minCapacityInput}
             onChange={(e) => setMinCapacityInput(e.target.value)}
             placeholder="Tất cả"
-            aria-label="Lọc theo số người dự họp"
+            aria-invalid={Boolean(validationError)}
+            aria-describedby={validationError ? 'capacity-filter-error' : undefined}
             className={`capacity-input${validationError ? ' invalid' : ''}`}
           />
         </label>
       </div>
 
-      {validationError && <p className="feedback error" role="alert">{validationError}</p>}
+      {validationError && (
+        <p id="capacity-filter-error" className="feedback error" role="alert">
+          {validationError}
+        </p>
+      )}
       {error && <p className="feedback error">{error}</p>}
 
       {loading ? (
         <p className="muted-text">Đang tải danh sách phòng...</p>
+      ) : validationError ? (
+        <p className="muted-text">Vui lòng nhập số nguyên dương để lọc danh sách phòng, hoặc để trống để hiện tất cả.</p>
       ) : rooms.length === 0 ? (
         <p className="muted-text">
-          {hasCapacityFilter && isCapacityValid
-            ? `Không có phòng họp nào chứa được từ ${trimmedCapacity} người.`
+          {normalizedCapacity
+            ? `Không có phòng họp nào chứa được từ ${normalizedCapacity} người.`
             : 'Không có phòng họp nào.'}
         </p>
       ) : (
